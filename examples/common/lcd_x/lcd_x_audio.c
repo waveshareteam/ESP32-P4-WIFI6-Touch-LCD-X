@@ -2,6 +2,10 @@
 #include "esp_board_manager_includes.h"
 #include "esp_check.h"
 
+// ES7210 SDP Interface 2. The two-microphone USB stream uses standard I2S.
+#define ES7210_SDP_INTERFACE2 0x12
+#define ES7210_STEREO_I2S    0x00
+
 static const char *TAG = "lcd_x_audio";
 
 static esp_err_t start_codec(const char *name, esp_codec_dev_handle_t *handle)
@@ -13,6 +17,9 @@ static esp_err_t start_codec(const char *name, esp_codec_dev_handle_t *handle)
     if (cfg.dac_enabled) {
         cfg.codec_pa_cfg.hw_gain.pa_voltage = 5.0f;
         cfg.codec_pa_cfg.hw_gain.codec_dac_voltage = 3.3f;
+    } else {
+        // Exclude the factory application's third (echo reference) channel.
+        cfg.codec_adc_cfg.label = "FL,FR";
     }
     ESP_RETURN_ON_ERROR(esp_board_device_override_config(name, &cfg, sizeof(cfg)), TAG, "Codec settings");
     ESP_RETURN_ON_ERROR(esp_board_manager_init_device_by_name(name), TAG, "Codec init");
@@ -41,7 +48,9 @@ esp_err_t lcd_x_audio_start(esp_codec_dev_handle_t *speaker, esp_codec_dev_handl
     }
     ESP_RETURN_ON_ERROR(start_codec(ESP_BOARD_DEVICE_NAME_AUDIO_DAC, speaker), TAG, "ES8311");
     if (microphone) {
-        return start_codec(ESP_BOARD_DEVICE_NAME_AUDIO_ADC, microphone);
+        ESP_RETURN_ON_ERROR(start_codec(ESP_BOARD_DEVICE_NAME_AUDIO_ADC, microphone), TAG, "ES7210");
+        // esp_codec_dev 2 initializes this register to 0x02 even for two inputs.
+        return esp_codec_dev_write_reg(*microphone, ES7210_SDP_INTERFACE2, ES7210_STEREO_I2S);
     }
     // The player initializes the duplex bus even when only the speaker is opened.
     void *rx;
