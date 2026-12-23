@@ -33,16 +33,13 @@
 #include "uac_descriptors.h"
 #include "sdkconfig.h"
 
-#if CONFIG_BSP_LCD_TYPE_720_1280_7_INCH
+// Host descriptors are landscape. Board Manager supplies the native panel driver.
+#if LCD_X_ILI9881C
 #define USB_EXTEND_SCREEN_HEIGHT  720
-#define USB_EXTEND_SCREEN_WIDTH   1280
-#elif CONFIG_BSP_LCD_TYPE_800_1280_8_INCH
+#else
 #define USB_EXTEND_SCREEN_HEIGHT  800
-#define USB_EXTEND_SCREEN_WIDTH   1280
-#elif CONFIG_BSP_LCD_TYPE_800_1280_10_1_INCH
-#define USB_EXTEND_SCREEN_HEIGHT  800
-#define USB_EXTEND_SCREEN_WIDTH   1280
 #endif
+#define USB_EXTEND_SCREEN_WIDTH   1280
 
 /* A combination of interfaces must have a unique product id, since PC will save device driver after the first plug.
  * Same VID/PID with different interface e.g MSC (first), then CDC (later) will possibly cause system error on PC.

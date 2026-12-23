@@ -14,19 +14,21 @@
 #include "esp_private/esp_cache_private.h"
 #include "esp_codec_dev.h"
 #include "driver/gpio.h"
-#include "bsp/esp-bsp.h"
+#include "lcd_x.h"
+#include "lcd_x_audio.h"
+#include "esp_board_manager_includes.h"
 #include "app_stream_adapter.h"
 #include "sdkconfig.h"
 
 static const char *TAG = "main";
 
-#define DISPLAY_BUFFER_SIZE (BSP_LCD_H_RES * BSP_LCD_V_RES * 2)
+#define DISPLAY_BUFFER_SIZE (lcd_x_width() * lcd_x_height() * 2)
 
-#define MP4_FILENAME   BSP_SD_MOUNT_POINT "/" CONFIG_MP4_FILENAME
+#define MP4_FILENAME   "/sdcard" "/" CONFIG_MP4_FILENAME
 
 static esp_lcd_panel_handle_t lcd_panel;
 static esp_lcd_panel_io_handle_t lcd_io;
-static void *lcd_buffer[CONFIG_BSP_LCD_DPI_BUFFER_NUMS];
+static void *lcd_buffer[2];
 static SemaphoreHandle_t trans_sem = NULL;
 static app_stream_adapter_handle_t stream_adapter;
 static esp_codec_dev_handle_t g_audio_dev = NULL;  // Global audio device handle
@@ -61,12 +63,12 @@ void app_main()
     ESP_LOGI(TAG, "Starting MP4 Player application");
 
     // Initialize display
-    esp_err_t ret = bsp_display_new(NULL, &lcd_panel, &lcd_io);
+    esp_err_t ret = lcd_x_panel_start(2, &lcd_panel, &lcd_io);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to initialize display: %s", esp_err_to_name(ret));
         return;
     }
-    bsp_display_backlight_on();
+    ESP_ERROR_CHECK(lcd_x_backlight_on());
 
     // esp_lcd_panel_mirror(lcd_panel, true, true);
 
@@ -76,9 +78,15 @@ void app_main()
     };
     esp_lcd_dpi_panel_register_event_callbacks(lcd_panel, &callbacks, NULL);
 
-    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(lcd_panel, CONFIG_BSP_LCD_DPI_BUFFER_NUMS, &lcd_buffer[0], &lcd_buffer[1]));
+    ESP_ERROR_CHECK(esp_lcd_dpi_panel_get_frame_buffer(lcd_panel, 2, &lcd_buffer[0], &lcd_buffer[1]));
 
-    ret = bsp_sdcard_mount();
+    const dev_fs_fat_config_t *base;
+    ESP_ERROR_CHECK(esp_board_manager_get_device_config(ESP_BOARD_DEVICE_NAME_FS_SDCARD, (void **)&base));
+    dev_fs_fat_config_t sd = *base;
+    sd.sub_cfg.sdmmc.slot_flags = 0;
+    sd.vfs_config.allocation_unit_size = 64 * 1024;
+    ESP_ERROR_CHECK(esp_board_device_override_config(ESP_BOARD_DEVICE_NAME_FS_SDCARD, &sd, sizeof(sd)));
+    ret = esp_board_manager_init_device_by_name(ESP_BOARD_DEVICE_NAME_FS_SDCARD);
     if (ret != ESP_OK) {
         ESP_LOGE(TAG, "Failed to mount SD card");
         return;
@@ -86,8 +94,8 @@ void app_main()
 
     // Initialize audio codec
     ESP_LOGI(TAG, "Initializing audio codec...");
-    esp_codec_dev_handle_t audio_dev = bsp_audio_codec_speaker_init();
-    if (audio_dev == NULL) {
+    esp_codec_dev_handle_t audio_dev = NULL;
+    if (lcd_x_audio_start(&audio_dev, NULL) != ESP_OK) {
         ESP_LOGW(TAG, "Failed to initialize audio codec, continuing without audio");
         g_audio_dev = NULL;
     } else {
@@ -106,7 +114,7 @@ void app_main()
         .frame_cb = display_decoded_frame,
         .user_data = custom_user_data,
         .decode_buffers = lcd_buffer,
-        .buffer_count = CONFIG_BSP_LCD_DPI_BUFFER_NUMS,
+        .buffer_count = 2,
         .buffer_size = DISPLAY_BUFFER_SIZE,
         .audio_dev = audio_dev,
         .jpeg_config = APP_STREAM_JPEG_CONFIG_DEFAULT_RGB565()
