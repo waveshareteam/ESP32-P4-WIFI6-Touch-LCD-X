@@ -17,3 +17,7 @@
 #if CONFIG_EXAMPLE_MODE_ECHO
 #define EXAMPLE_MIC_GAIN        CONFIG_EXAMPLE_MIC_GAIN
 #endif
+
+// Board Manager supplies the pins. This standalone codec demo uses port 0.
+#define I2C_NUM (0)
+#define I2S_NUM (0)
