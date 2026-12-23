@@ -11,9 +11,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $Script:Repository = 'waveshareteam/ESP32-P4-WIFI6-Touch-LCD-X'
-$Script:Workflow = 'esp-idf-examples.yml'
-$Script:ExampleIdfVersion = 'v6.0.2'
-$Script:MaintainedIdfVersion = 'v5.5.5'
+$Script:Workflow = 'lcd-x.yml'
 $Script:SchemaVersion = 2
 $Script:StateSchemaVersion = 3
 $Script:FlashSizeBytes = 32MB
@@ -26,6 +24,10 @@ $Script:ExpectedExamples = @(
     'examples/esp-idf/12_usb_extend_screen'
 )
 $Script:RepoRoot = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+
+$productConfig = Get-Content -LiteralPath (Join-Path $Script:RepoRoot '.github/product.json') -Raw | ConvertFrom-Json
+$Script:ExampleIdfVersion = $productConfig.esp_idf.versions[0]
+$Script:MaintainedIdfVersion = $productConfig.factory_firmware.esp_idf
 
 function Get-FileSha256([string]$Path) {
     $stream = $null; $algorithm = $null
@@ -57,13 +59,13 @@ function Assert-Rejected([scriptblock]$Action, [string]$Message) { try { & $Acti
 function Test-Port([string]$Value) { return $Value -match '^COM[0-9]+$' }
 
 function Get-Definitions {
-    $manifestPath = Join-Path $Script:RepoRoot 'config/display-variants.json'
+    $manifestPath = Join-Path $Script:RepoRoot 'examples/common/display-variants.json'
     try { $raw = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json }
     catch { throw "Display variant manifest is invalid: $($_.Exception.Message)" }
     if ($null -eq $raw -or @($raw.PSObject.Properties.Name | Sort-Object) -join ',' -ne 'display_examples,variants') { throw 'Display variant manifest has unexpected top-level fields.' }
     $examples = @($raw.display_examples | ForEach-Object { [string]$_ })
     if (@($examples | Sort-Object -Unique).Count -ne 6 -or (@($examples | Sort-Object) -join '|') -ne (@($Script:ExpectedExamples | Sort-Object) -join '|')) { throw 'Display variant manifest must contain exactly the six supported display examples.' }
-    $required = @('slug', 'product', 'label', 'resolution', 'panel', 'kconfig', 'overlay')
+    $required = @('slug', 'product', 'label', 'resolution', 'panel', 'amend', 'stylesheet')
     $variants = @()
     foreach ($variant in @($raw.variants)) {
         if ($null -eq $variant -or (@($variant.PSObject.Properties.Name | Sort-Object) -join ',') -ne (@($required | Sort-Object) -join ',')) { throw 'Display variant metadata has unexpected fields.' }
@@ -88,8 +90,8 @@ function New-Items($Definitions, [string]$SelectedProduct, [string]$FinalSha = '
         $items += [pscustomobject]@{ Index = $index; Example = $example; ExampleName = $name; IdfVersion = $Script:ExampleIdfVersion; Variant = $variant[0]; Profile = $Profile; ArtifactKind = 'source-built-example'; Workflow = $Script:Workflow; ArtifactStem = $stem; ArtifactName = '' }
         $index++
     }
-    $firmwareStem = '{0}-brookesia-{1}-{2}-{3}' -f $variant[0].product, $Profile, $Script:MaintainedIdfVersion.TrimStart('v'), $sha12
-    $items += [pscustomobject]@{ Index = $index; Example = 'firmware/brookesia'; ExampleName = 'brookesia'; IdfVersion = $Script:MaintainedIdfVersion; Variant = $variant[0]; Profile = $Profile; ArtifactKind = 'maintained-product-firmware'; Workflow = 'maintained-firmware.yml'; ArtifactStem = $firmwareStem; ArtifactName = '' }
+    $firmwareStem = '{0}-factory-{1}-{2}-{3}' -f $variant[0].product, $Profile, $Script:MaintainedIdfVersion.TrimStart('v'), $sha12
+    $items += [pscustomobject]@{ Index = $index; Example = 'examples/factory'; ExampleName = 'factory'; IdfVersion = $Script:MaintainedIdfVersion; Variant = $variant[0]; Profile = $Profile; ArtifactKind = 'maintained-product-firmware'; Workflow = 'lcd-x.yml'; ArtifactStem = $firmwareStem; ArtifactName = '' }
     return $items
 }
 
@@ -219,7 +221,7 @@ function Test-PackageManifest([string]$PackageDir, $Item, [string]$FinalSha) {
     $manifestPath = Join-Path $PackageDir 'manifest.json'
     if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw 'manifest.json is missing.' }
     try { $manifest = Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json } catch { throw "manifest.json is invalid: $($_.Exception.Message)" }
-    $identity = [int]$manifest.schema_version -eq $Script:SchemaVersion -and [int64]$manifest.flash_size_bytes -eq $Script:FlashSizeBytes -and $manifest.artifact_kind -eq $Item.ArtifactKind -and $manifest.factory_firmware -eq $false -and $manifest.framework -eq 'ESP-IDF' -and $manifest.idf_version -eq $Item.IdfVersion -and $manifest.target -eq 'esp32p4' -and $manifest.example -eq $Item.Example -and $manifest.variant -eq $Item.Variant.slug -and $manifest.product -eq $Item.Variant.product -and $manifest.resolution -eq $Item.Variant.resolution -and $manifest.panel -eq $Item.Variant.panel -and $manifest.kconfig -eq $Item.Variant.kconfig -and $manifest.revision_profile -eq $Item.Profile -and $manifest.git_sha -eq $FinalSha -and [int]$manifest.baud -eq 460800
+    $identity = [int]$manifest.schema_version -eq $Script:SchemaVersion -and [int64]$manifest.flash_size_bytes -eq $Script:FlashSizeBytes -and $manifest.artifact_kind -eq $Item.ArtifactKind -and $manifest.factory_firmware -eq $false -and $manifest.framework -eq 'ESP-IDF' -and $manifest.idf_version -eq $Item.IdfVersion -and $manifest.target -eq 'esp32p4' -and $manifest.example -eq $Item.Example -and $manifest.variant -eq $Item.Variant.slug -and $manifest.product -eq $Item.Variant.product -and $manifest.resolution -eq $Item.Variant.resolution -and $manifest.panel -eq $Item.Variant.panel -and $manifest.amend -eq $Item.Variant.amend -and $manifest.revision_profile -eq $Item.Profile -and $manifest.git_sha -eq $FinalSha -and [int]$manifest.baud -eq 460800
     if (-not $identity) { throw 'Package manifest identity does not match the selected product, example, and final SHA.' }
     if ($null -eq $manifest.revision_bounds -or [string]$manifest.revision_bounds.min -ne $(if ($Item.Profile -eq 'rev1_3') {'1.0'} else {'3.0'}) -or (($Item.Profile -eq 'rev1_3') -and [string]$manifest.revision_bounds.max_exclusive -ne '3.0') -or (($Item.Profile -eq 'rev3_x') -and $null -ne $manifest.revision_bounds.max_exclusive)) { throw 'Package manifest revision bounds are invalid.' }
     $null = Get-ChecksumMap $PackageDir
@@ -376,8 +378,8 @@ function Invoke-SelfTest {
     foreach ($variant in $definitions.Variants) {
         $generated = @(New-Items $definitions $variant.slug ('a' * 40) 'rev3_x')
         Assert-True ($generated.Count -eq 7) 'SelfTest product/example generation failed.'
-        Assert-True ($generated[0].IdfVersion -eq 'v6.0.2' -and $generated[0].ArtifactStem -match '-rev3_x-6\.0\.2-[a-f0-9]{12}$') 'SelfTest example artifact identity failed.'
-        Assert-True ($generated[-1].Example -eq 'firmware/brookesia' -and $generated[-1].IdfVersion -eq 'v5.5.5' -and $generated[-1].ArtifactStem -match '-brookesia-rev3_x-5\.5\.5-[a-f0-9]{12}$') 'SelfTest maintained artifact identity failed.'
+        Assert-True ($generated[0].IdfVersion -eq 'v6.1.1' -and $generated[0].ArtifactStem -match '-rev3_x-6\.1\.1-[a-f0-9]{12}$') 'SelfTest example artifact identity failed.'
+        Assert-True ($generated[-1].Example -eq 'examples/factory' -and $generated[-1].IdfVersion -eq 'v6.1.1' -and $generated[-1].ArtifactStem -match '-factory-rev3_x-6\.1\.1-[a-f0-9]{12}$') 'SelfTest maintained artifact identity failed.'
         Assert-Rejected { New-Items $definitions $variant.slug ('a' * 40) 'rev1_3' } 'SelfTest accepted an unpublished Rev1.3 artifact set.'
     }
     $next = Get-NextProgress 1 @() 7; Assert-True ($next.CurrentIndex -eq 2 -and @($next.Confirmed).Count -eq 1) 'SelfTest progress advance failed.'
@@ -395,7 +397,7 @@ function Invoke-SelfTest {
         [System.IO.File]::WriteAllBytes((Join-Path $temp 'bin/boot.bin'), [byte[]](1,2,3)); [System.IO.File]::WriteAllBytes((Join-Path $temp 'bin/app.bin'), [byte[]](4,5,6,7)); [System.IO.File]::WriteAllBytes((Join-Path $temp 'bin/merged-flash.bin'), [byte[]](8)); Set-Content -LiteralPath (Join-Path $temp 'flash_args') -Value @('--flash-mode','dio','--flash-size','32MB','0x1000','bin/boot.bin','0x10000','bin/app.bin') -Encoding utf8
         $artifactZip = Join-Path $temp 'artifact.zip'; $transportPackage = Join-Path $temp 'transport-package'; Add-Type -AssemblyName System.IO.Compression.FileSystem; $archive = [System.IO.Compression.ZipFile]::Open($artifactZip, [System.IO.Compression.ZipArchiveMode]::Create); try { $entry = $archive.CreateEntry('manifest.json'); $writer = New-Object System.IO.StreamWriter($entry.Open()); try { $writer.Write('{}') } finally { $writer.Dispose() } } finally { $archive.Dispose() }; $artifactItem = [pscustomobject]@{ ArtifactDigest = ('sha256:' + (Get-FileSha256 $artifactZip)) }; Assert-ArtifactZipDigest $artifactZip $artifactItem.ArtifactDigest; Expand-SafeZip $artifactZip $transportPackage; Assert-True (Test-Path -LiteralPath (Join-Path $transportPackage 'manifest.json') -PathType Leaf) 'SelfTest artifact transport ZIP expansion failed.'; Add-Content -LiteralPath $artifactZip -Value 'tamper'; Assert-Rejected { Assert-ArtifactZipDigest $artifactZip $artifactItem.ArtifactDigest } 'SelfTest artifact ZIP digest tamper was accepted.'; Remove-Item -LiteralPath $artifactZip -Force; Remove-Item -LiteralPath $transportPackage -Recurse -Force
         $variant = $definitions.Variants[0]; $files = @(@{offset='0x1000';path='bin/boot.bin';size=3;sha256=(Get-FileSha256 (Join-Path $temp 'bin/boot.bin'))}, @{offset='0x10000';path='bin/app.bin';size=4;sha256=(Get-FileSha256 (Join-Path $temp 'bin/app.bin'))})
-        $manifest = @{schema_version=2;flash_size_bytes=33554432;artifact_kind='source-built-example';factory_firmware=$false;framework='ESP-IDF';idf_version='v6.0.2';target='esp32p4';example=$Script:ExpectedExamples[0];variant=$variant.slug;product=$variant.product;resolution=$variant.resolution;panel=$variant.panel;kconfig=$variant.kconfig;revision_profile='rev3_x';revision_bounds=@{min='3.0';max_exclusive=$null};git_sha=('a'*40);baud=460800;offsets=@{'0x1000'='bin/boot.bin';'0x10000'='bin/app.bin'};files=$files;merged_image=@{path='bin/merged-flash.bin';size=1;sha256=(Get-FileSha256 (Join-Path $temp 'bin/merged-flash.bin'))}}; $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $temp 'manifest.json') -Encoding utf8
+        $manifest = @{schema_version=2;flash_size_bytes=33554432;artifact_kind='source-built-example';factory_firmware=$false;framework='ESP-IDF';idf_version='v6.1.1';target='esp32p4';example=$Script:ExpectedExamples[0];variant=$variant.slug;product=$variant.product;resolution=$variant.resolution;panel=$variant.panel;amend=$variant.amend;revision_profile='rev3_x';revision_bounds=@{min='3.0';max_exclusive=$null};git_sha=('a'*40);baud=460800;offsets=@{'0x1000'='bin/boot.bin';'0x10000'='bin/app.bin'};files=$files;merged_image=@{path='bin/merged-flash.bin';size=1;sha256=(Get-FileSha256 (Join-Path $temp 'bin/merged-flash.bin'))}}; $manifest | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $temp 'manifest.json') -Encoding utf8
         $sumPaths = @('bin/app.bin','bin/boot.bin','bin/merged-flash.bin','flash_args','manifest.json'); $sums = $sumPaths | ForEach-Object { "$(Get-FileSha256 (Join-Path $temp $_))  $_" }; Set-Content -LiteralPath (Join-Path $temp 'SHA256SUMS') -Value $sums -Encoding utf8
         $rechecksum = { $sumPaths = @('bin/app.bin','bin/boot.bin','bin/merged-flash.bin','flash_args','manifest.json'); $sums = $sumPaths | ForEach-Object { "$(Get-FileSha256 (Join-Path $temp $_))  $_" }; Set-Content -LiteralPath (Join-Path $temp 'SHA256SUMS') -Value $sums -Encoding utf8 }
         $generated = @(New-Items $definitions $variant.slug ('a'*40)); $item = $generated[0]; $plan = Test-PackageManifest $temp $item ('a'*40); Assert-True ($plan.Count -eq 2) 'SelfTest merged image entered flash plan.'
@@ -416,7 +418,7 @@ function Invoke-SelfTest {
 
 if ($SelfTest) { Invoke-SelfTest; return }
 $definitions = Get-Definitions
-if ($ListOnly) { Write-Output 'inventory=21 (18 example rev3_x artifacts; 3 maintained rev3_x artifacts)'; Write-Output 'finalSHA=resolved-at-runtime; runtime requires clean non-detached branch with upstream, one non-draft open PR at local HEAD, and successful exact-SHA workflow runs.'; foreach ($variant in $definitions.Variants) { foreach ($example in $definitions.Examples) { Write-Output ("example product={0} profile=rev3_x idf=v6.0.2 example={1}" -f $variant.slug,$example) }; Write-Output ("maintained product={0} profile=rev3_x idf=v5.5.5 example=firmware/brookesia" -f $variant.slug) }; return }
+if ($ListOnly) { Write-Output 'inventory=21 (18 example rev3_x artifacts; 3 maintained rev3_x artifacts)'; Write-Output 'finalSHA=resolved-at-runtime; runtime requires clean non-detached branch with upstream, one non-draft open PR at local HEAD, and successful exact-SHA workflow runs.'; foreach ($variant in $definitions.Variants) { foreach ($example in $definitions.Examples) { Write-Output ("example product={0} profile=rev3_x idf=v6.1.1 example={1}" -f $variant.slug,$example) }; Write-Output ("maintained product={0} profile=rev3_x idf=v6.1.1 example=examples/factory" -f $variant.slug) }; return }
 if ([string]::IsNullOrWhiteSpace($Product)) { Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; $dialog = New-Object System.Windows.Forms.Form; $dialog.Text = 'Select display product'; $dialog.StartPosition = 'CenterScreen'; $dialog.ClientSize = New-Object System.Drawing.Size(430,180); $box = New-Object System.Windows.Forms.ComboBox; $box.DropDownStyle = 'DropDownList'; $box.Location = New-Object System.Drawing.Point(20,25); $box.Size = New-Object System.Drawing.Size(390,25); foreach ($variant in $definitions.Variants) { [void]$box.Items.Add("$($variant.slug) — $($variant.label)") }; $box.SelectedIndex=0; $ok = New-Object System.Windows.Forms.Button; $ok.Text='Continue'; $ok.Location = New-Object System.Drawing.Point(230,90); $cancel=New-Object System.Windows.Forms.Button; $cancel.Text='Cancel'; $cancel.Location=New-Object System.Drawing.Point(330,90); $dialog.Controls.AddRange(@($box,$ok,$cancel)); $ok.Add_Click({ $dialog.DialogResult=[System.Windows.Forms.DialogResult]::OK; $dialog.Close() }); $cancel.Add_Click({ $dialog.DialogResult=[System.Windows.Forms.DialogResult]::Cancel; $dialog.Close() }); if ($dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }; $Product = [string]$definitions.Variants[$box.SelectedIndex].slug }
 $git = Resolve-Git; $finalSha = Resolve-FinalSha $git; $branch = Assert-LocalGitReady $git; $gh = Resolve-Gh; Assert-ReadyPullRequest $gh $branch $finalSha; $python = Resolve-PythonWithEsptool; $explicitPort = $Port; $defaultPort = if ([string]::IsNullOrWhiteSpace($explicitPort)) { Resolve-DefaultPort } else { '' }; $initialPort = Resolve-SelectedPort $explicitPort '' $defaultPort; $initialSilicon = Get-SiliconRevision $python $initialPort; $profile = Get-RevisionProfile $initialSilicon; $items = New-Items $definitions $Product $finalSha $profile; $runId = Resolve-ArtifactRun $gh $finalSha $items
 $state = Read-State $Product $finalSha $items.Count $profile $initialSilicon.Dotted $initialSilicon.DeviceId; $Port = Resolve-SelectedPort $explicitPort $state.Port $defaultPort; $silicon = $initialSilicon; if ($Port -ne $initialPort) { $silicon = Get-SiliconRevision $python $Port; Assert-SameSiliconIdentity $initialSilicon $silicon; Assert-RevisionProfile $profile $silicon }

@@ -12,28 +12,28 @@
       "slug": "lcd-7",
       "product": "ESP32-P4-WIFI6-Touch-LCD-7",
       "label": "7-inch ILI9881C",
-      "overlay": "config/sdkconfig/lcd-7.defaults",
-      "kconfig": "CONFIG_BSP_LCD_TYPE_720_1280_7_INCH",
       "resolution": "720x1280",
-      "panel": "ILI9881C"
+      "panel": "ILI9881C",
+      "amend": "lcd_7_dsi_touch_a",
+      "stylesheet": "CONFIG_PHONE_STYLESHEET_7_INCH"
     },
     {
       "slug": "lcd-8",
       "product": "ESP32-P4-WIFI6-Touch-LCD-8",
       "label": "8-inch JD9365",
-      "overlay": "config/sdkconfig/lcd-8.defaults",
-      "kconfig": "CONFIG_BSP_LCD_TYPE_800_1280_8_INCH",
       "resolution": "800x1280",
-      "panel": "JD9365"
+      "panel": "JD9365",
+      "amend": "lcd_8_dsi_touch_a",
+      "stylesheet": "CONFIG_PHONE_STYLESHEET_8_INCH"
     },
     {
       "slug": "lcd-10-1",
       "product": "ESP32-P4-WIFI6-Touch-LCD-10.1",
       "label": "10.1-inch JD9365",
-      "overlay": "config/sdkconfig/lcd-10-1.defaults",
-      "kconfig": "CONFIG_BSP_LCD_TYPE_800_1280_10_1_INCH",
       "resolution": "800x1280",
-      "panel": "JD9365"
+      "panel": "JD9365",
+      "amend": "base",
+      "stylesheet": "CONFIG_PHONE_STYLESHEET_10_INCH"
     }
   ]
 }
