@@ -26,4 +26,4 @@ The panel shows live RGB565 frames from the camera.
 
 ## Troubleshooting
 
-The default sensor mode is OV5647 RAW8 at 800 × 1280. The preview crops frames wider than the active panel.
+Check the width and height in the serial log to see which OV5647 mode the driver selected. The preview crops frames wider than the active panel.

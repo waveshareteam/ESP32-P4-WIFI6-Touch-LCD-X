@@ -6,14 +6,14 @@ ESP32-P4-WIFI6-Touch-LCD-7 的出厂固件。BIN 是从 `0x0` 烧录的合并镜
 
 | 文件 | 用途 |
 | --- | --- |
-| [ESP32-P4-WIFI6-Touch-LCD-7_FactoryOnly_20261105.bin](ESP32-P4-WIFI6-Touch-LCD-7_FactoryOnly_20261105.bin) | 出厂固件，恢复开箱演示 |
+| [ESP32-P4-WIFI6-Touch-LCD-7_FactoryOnly_20261105.bin](ESP32-P4-WIFI6-Touch-LCD-7_FactoryOnly_20261105.bin) | 恢复开箱演示，适用于 Rev3.x 系列中 Rev3.0 及以上的 ESP32-P4 |
 
-在本目录运行以下命令，将 `<PORT>` 替换为开发板对应的串口。整片擦除会清除已有设置和用户数据。
+在本目录运行以下命令，将 `PORT` 替换为开发板对应的串口。整片擦除会清除已有设置和用户数据。
 
 ```bash
 python -m pip install esptool
-esptool --chip esp32p4 --port <PORT> erase-flash
-esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-7_FactoryOnly_20261105.bin
+esptool --chip esp32p4 --port PORT erase-flash
+esptool --chip esp32p4 --port PORT write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-7_FactoryOnly_20261105.bin
 ```
 
 出厂固件源码：[`examples/factory`](../../examples/factory/)。
