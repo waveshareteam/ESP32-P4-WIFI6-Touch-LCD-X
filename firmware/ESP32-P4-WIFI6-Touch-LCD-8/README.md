@@ -12,8 +12,8 @@ Run these commands in this directory, replacing `<PORT>` with the board's serial
 
 ```bash
 python -m pip install esptool
-esptool.py --chip esp32p4 --port <PORT> erase_flash
-esptool.py --chip esp32p4 --port <PORT> write_flash 0x0 ESP32-P4-WIFI6-Touch-LCD-8_FactoryOnly_20261105.bin
+esptool --chip esp32p4 --port <PORT> erase-flash
+esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-8_FactoryOnly_20261105.bin
 ```
 
-Factory firmware source: [`examples/factory/brookesia`](../../examples/factory/brookesia/).
+Factory firmware source: [`examples/factory`](../../examples/factory/).

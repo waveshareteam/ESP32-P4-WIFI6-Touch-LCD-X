@@ -12,8 +12,8 @@ ESP32-P4-WIFI6-Touch-LCD-8 的出厂固件。BIN 是从 `0x0` 烧录的合并镜
 
 ```bash
 python -m pip install esptool
-esptool.py --chip esp32p4 --port <PORT> erase_flash
-esptool.py --chip esp32p4 --port <PORT> write_flash 0x0 ESP32-P4-WIFI6-Touch-LCD-8_FactoryOnly_20261105.bin
+esptool --chip esp32p4 --port <PORT> erase-flash
+esptool --chip esp32p4 --port <PORT> write-flash 0x0 ESP32-P4-WIFI6-Touch-LCD-8_FactoryOnly_20261105.bin
 ```
 
-出厂固件源码：[`examples/factory/brookesia`](../../examples/factory/brookesia/)。
+出厂固件源码：[`examples/factory`](../../examples/factory/)。

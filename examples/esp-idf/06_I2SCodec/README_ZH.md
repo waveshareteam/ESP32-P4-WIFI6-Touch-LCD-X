@@ -1,34 +1,29 @@
-| 支持的目标芯片 | ESP32-P4 |
-| -------------- | -------- |
+# 06_I2SCodec
 
-# I2S 编解码器示例
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例初始化板载 ES8311 编解码器和 ESP32-P4 I2S 外设。默认 `music` 模式会
-循环播放嵌入固件的 `canon.pcm` 音频；可选 `echo` 模式会读取编解码器输入并
-将采样数据回送到输出。
+通过 ES8311 播放内置 `canon.pcm`，也可选择回声模式。
 
-## 开发板连接
+## 硬件需求
 
-| 功能 | GPIO |
-| --- | ---: |
-| I2C SCL / SDA | 8 / 7 |
-| I2S MCLK / BCLK / LRCK | 13 / 12 / 10 |
-| I2S 数据输出 / 输入 | 9 / 11 |
-| 功放使能 | 53 |
+ESP32-P4-WIFI6-Touch-LCD-X 开发板和扬声器。
 
-这些引脚与开发板原理图一致。本 ESP32-P4 产品默认应使用直接硬件配置；只有
-明确选择了兼容 BSP 依赖后，才应启用默认关闭的通用 BSP 选项。
+## 怎么运行
 
-## 配置与使用
+在 ESP-IDF v6.1.1 环境中进入本目录执行以下命令。
 
-`Example Configuration` 可选择 `music` 或 `echo` 模式，并调整麦克风增益和
-输出音量。首次运行请使用适中音量，并避免扬声器与麦克风形成强烈声反馈。
-
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
+
+## 预期现象
+
+默认音乐模式下扬声器循环播放 PCM 录音。
+
+## 常见问题
+
+用 `idf.py menuconfig` 在 **Example Configuration** 选择音乐或回声模式。示例使用 I²S0，采样率为 16 kHz，MCLK 为采样率的 384 倍。

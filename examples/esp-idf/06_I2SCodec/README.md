@@ -1,37 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 06_I2SCodec
 
-# I2S Codec Example
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example initializes the onboard ES8311 codec and the ESP32-P4 I2S
-peripheral. The default `music` mode repeatedly plays the embedded
-`canon.pcm` sample. The optional `echo` mode reads codec input samples and
-writes them back to the output.
+Play the embedded `canon.pcm` sample through the ES8311 or select echo mode.
 
-## Board Connections
+## Hardware Required
 
-| Function | GPIO |
-| --- | ---: |
-| I2C SCL / SDA | 8 / 7 |
-| I2S MCLK / BCLK / LRCK | 13 / 12 / 10 |
-| I2S data out / data in | 9 / 11 |
-| Power-amplifier enable | 53 |
+An ESP32-P4-WIFI6-Touch-LCD-X board with a speaker.
 
-These assignments match the board schematic. The default direct-hardware path
-should be used for this ESP32-P4 product; the optional generic BSP setting is
-disabled unless a compatible BSP dependency is selected deliberately.
+## How to Run
 
-## Configuration and Use
+From this directory in an ESP-IDF v6.1.1 shell, run the commands below.
 
-`Example Configuration` selects `music` or `echo` mode, microphone gain, and
-output volume. Start with a moderate volume and keep the speaker and
-microphone path clear of acoustic feedback.
-
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
+
+## Expected Result
+
+In the default music mode, the speaker repeats the PCM recording.
+
+## Troubleshooting
+
+Select music or echo in **Example Configuration** with `idf.py menuconfig`. The demo uses I²S0 at 16 kHz and MCLK at 384 times the sample rate.

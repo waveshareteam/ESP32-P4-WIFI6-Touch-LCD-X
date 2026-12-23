@@ -1,36 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 09_video_lcd_display
 
-# Video LCD Display
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example streams the onboard MIPI-CSI camera (OV5647) to the MIPI-DSI
-LCD using the
-[`esp_video`](https://github.com/espressif/esp-video-components/tree/master/esp_video)
-component and the board BSP.
+Preview OV5647 camera frames on the LCD using the PPA.
 
-## How to Use the Example
+## Hardware Required
 
-1. Select the camera sensor and input format:
+An ESP32-P4-WIFI6-Touch-LCD-X board with the OV5647 camera.
 
-   ```
-   idf.py menuconfig
-   ```
+## How to Run
 
-   Under `Espressif Camera Sensors Configurations`, enable the sensor that
-   matches your camera module. The example defaults to `OV5647` with
-   `RAW8 800x1280 50fps` MIPI input.
+From this directory in an ESP-IDF v6.1.1 shell, use the [panel option](../README.md#panel-selection) for 7 or 8 inches. The command below selects 10.1 inches.
 
-2. Select the LCD panel that matches your board under
-   `Board Support Package (ESP32-P4) > Display > Select LCD type`
-   (7-inch ILI9881C or 8 / 10.1-inch JD9365).
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
+```
 
-3. Build, flash, and monitor:
+## Expected Result
 
-   ```
-   idf.py -p PORT build flash monitor
-   ```
+The panel shows live RGB565 frames from the camera.
 
-The example requires the board's onboard OV5647 camera or a compatible
-MIPI-CSI camera module.
+## Troubleshooting
+
+The default sensor mode is OV5647 RAW8 at 800 × 1280. The preview crops frames wider than the active panel.

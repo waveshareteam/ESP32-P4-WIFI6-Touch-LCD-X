@@ -1,37 +1,30 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 04_wifistation
 
-# Wi-Fi Station
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example connects the ESP32-P4 to a Wi-Fi network through the onboard
-ESP32-C6 module using the Espressif hosted networking stack
-(`esp_hosted` and `esp_wifi_remote`).
+Connect to a Wi-Fi access point via the ESP32-C6 SDIO link.
 
-## How to Use the Example
+## Hardware Required
 
-1. Set the target:
+An ESP32-P4-WIFI6-Touch-LCD-X board and a 2.4 GHz access point.
 
-   ```
-   idf.py set-target esp32p4
-   ```
+## How to Run
 
-2. Configure the Wi-Fi credentials:
+From this directory in an ESP-IDF v6.1.1 shell, run the commands below. Set **WiFi SSID** and **WiFi Password** under **Example Configuration**.
 
-   ```
-   idf.py menuconfig
-   ```
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py menuconfig
+idf.py build flash monitor
+```
 
-   Open `Example Configuration` and set `WiFi SSID`, `WiFi Password`, the
-   maximum retry count, and the WPA3 SAE options as needed.
+## Expected Result
 
-3. Build, flash, and monitor:
+The serial log shows the assigned IP address or connection retries.
 
-   ```
-   idf.py -p PORT build flash monitor
-   ```
+## Troubleshooting
 
-See
-[ESP32-C6 Hosted Wi-Fi Compatibility](../../../docs/p4-c6-hosted-wifi.md)
-for the hosted-stack version contract used by this example.
+Use [compatible C6 firmware](../../../docs/p4-c6-hosted-wifi.md). Remove passwords from serial logs before sharing them.

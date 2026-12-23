@@ -1,45 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 05_sdmmc
 
-# SDMMC Card Example
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example mounts a MicroSD card at `/sdcard` through the ESP32-P4 SDMMC
-host, prints card information, writes and reads test files, renames a file, and
-unmounts the filesystem.
+Mount a microSD card, write and rename files, then read them back.
 
-## Board Configuration
+## Hardware Required
 
-The default four-line bus uses the board connections from the
-[schematic](../../../schematic/ESP32-P4-WIFI6-Touch-LCD-X-Schematic.pdf):
+An ESP32-P4-WIFI6-Touch-LCD-X board with a spare FAT32 microSD card.
 
-| Signal | GPIO |
-| --- | ---: |
-| CMD | 44 |
-| CLK | 43 |
-| D0 | 39 |
-| D1 | 40 |
-| D2 | 41 |
-| D3 | 42 |
+## How to Run
 
-The ESP32-P4 configuration uses internal LDO channel 4 for SD I/O power. Keep
-this setting aligned with the board schematic. SD bus pull-ups are required;
-the internal pull-ups enabled by the example are intended only as diagnostic
-support.
+From this directory in an ESP-IDF v6.1.1 shell, run the commands below.
 
-## Data Safety
-
-`Format the card if mount failed` and `Format the card as a part of the
-example` are disabled by default. Enabling either option can erase data on the
-card. In one-line mode, D3 still requires a pull-up so that the card does not
-enter SPI mode.
-
-## Build, Flash, and Monitor
-
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
+
+## Expected Result
+
+The monitor shows card information, file contents and the unmount message.
+
+## Troubleshooting
+
+Use a spare card. The example replaces `foo.txt` and `nihao.txt`, and enabling either format option can erase data.

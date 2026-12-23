@@ -1,34 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 07_Displaycolorbar
 
-# MIPI-DSI Color Bar
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example initializes the board's MIPI-DSI display, enables the backlight,
-and asks the LCD DPI driver to show a vertical color-bar test pattern. It is a
-small display bring-up test and does not use LVGL.
+Generate a hardware color bar pattern on the MIPI-DSI panel.
 
-## Select the Display Variant
+## Hardware Required
 
-Run `idf.py menuconfig`, then select the panel that matches the board under
-`Board Support Package (ESP32-P4) > Display > Select LCD type`:
+An ESP32-P4-WIFI6-Touch-LCD-X board.
 
-- 7-inch, 720 × 1280, ILI9881C
-- 8-inch, 800 × 1280, JD9365
-- 10.1-inch, 800 × 1280, JD9365 (default)
+## How to Run
 
-All variants use the board's two-lane MIPI-DSI interface. Do not use the
-initialization table or resolution for a different panel size.
+From this directory in an ESP-IDF v6.1.1 shell, use the [panel option](../README.md#panel-selection) for 7 or 8 inches. The command below selects 10.1 inches.
 
-## Build, Flash, and Monitor
-
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-A stable full-screen vertical color-bar pattern confirms basic panel,
-MIPI-DSI, reset, and backlight initialization. It does not validate touch.
+## Expected Result
+
+The backlight turns on and vertical color bars fill the panel.
+
+## Troubleshooting
+
+The 8-inch and 10.1-inch panels need different initialization sequences despite having the same resolution.

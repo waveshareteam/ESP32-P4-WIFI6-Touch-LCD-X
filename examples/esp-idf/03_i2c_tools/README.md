@@ -1,36 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 03_i2c_tools
 
-# Interactive I2C Tools
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example starts an interactive `i2c-tools>` console for inspecting and
-operating devices on an I2C bus. The console provides `i2cconfig`,
-`i2cdetect`, `i2cget`, `i2cset`, and `i2cdump` commands together with the
-standard ESP-IDF console commands.
+Inspect the I²C bus in an interactive console.
 
-## Board Defaults
+## Hardware Required
 
-- I2C controller: port 0
-- SCL: GPIO 8
-- SDA: GPIO 7
-- Command history: FAT filesystem mounted at `/data` when enabled
+An ESP32-P4-WIFI6-Touch-LCD-X board.
 
-The SCL and SDA defaults match the board schematic. Check bus voltage,
-pull-ups, device addresses, and register documentation before operating a
-connected device. `i2cset` writes device registers and can change hardware
-state.
+## How to Run
 
-## Build, Flash, and Monitor
+From this directory in an ESP-IDF v6.1.1 shell, run the commands below.
 
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-Use `help` at the `i2c-tools>` prompt to list commands and options. The pin
-defaults and command-history setting are available under `Example
-Configuration` in `menuconfig`.
+## Expected Result
+
+Type `i2cdetect` at the `i2c-tools>` prompt to see responding addresses.
+
+## Troubleshooting
+
+The console starts on I²C0 at 100 kHz. Use `i2cconfig` to change the bus and `help` to list commands.

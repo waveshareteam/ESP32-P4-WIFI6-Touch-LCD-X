@@ -1,32 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 09_video_lcd_display
 
-# 视频显示示例
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例使用
-[`esp_video`](https://github.com/espressif/esp-video-components/tree/master/esp_video)
-组件和板级 BSP，将板载 MIPI-CSI 摄像头（OV5647）画面显示到 MIPI-DSI 屏幕。
+用 PPA 处理 OV5647 图像并在屏幕上预览。
 
-## 使用方法
+## 硬件需求
 
-1. 选择摄像头传感器和输入格式：
+ESP32-P4-WIFI6-Touch-LCD-X 开发板和 OV5647 摄像头。
 
-   ```
-   idf.py menuconfig
-   ```
+## 怎么运行
 
-   在 `Espressif Camera Sensors Configurations` 中启用与实际摄像头模块匹配的
-   传感器。示例默认使用 `OV5647`，输入格式为 `RAW8 800x1280 50fps`。
+在 ESP-IDF v6.1.1 环境中进入本目录，7 或 8 英寸请使用[对应选屏参数](../README_ZH.md#屏幕选择)。以下命令默认选择 10.1 英寸。
 
-2. 在 `Board Support Package (ESP32-P4) > Display > Select LCD type` 中选择
-   与实际开发板匹配的屏幕型号（7 英寸为 ILI9881C，8 / 10.1 英寸为 JD9365）。
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
+```
 
-3. 构建、烧录并监视：
+## 预期现象
 
-   ```
-   idf.py -p PORT build flash monitor
-   ```
+屏幕实时显示摄像头采集的 RGB565 图像。
 
-本示例需要使用板载 OV5647 摄像头或兼容的 MIPI-CSI 摄像头模块。
+## 常见问题
+
+默认传感器模式为 OV5647 RAW8，分辨率 800 × 1280。图像宽于当前屏幕时会裁切。

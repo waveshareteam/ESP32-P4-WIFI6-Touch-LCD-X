@@ -1,32 +1,29 @@
-| 支持的目标芯片 | ESP32-P4 |
-| -------------- | -------- |
+# 08_lvgl_demo_v9
 
-# LVGL 9 演示
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例使用 LVGL 9 启动开发板显示与触摸栈，打开背光并运行
-`lv_demo_benchmark()`。默认配置采用三缓冲局部刷新以减少撕裂，并启用基准
-测试所需的 LVGL demo、性能监视和系统监视功能。
+在触摸屏上运行 LVGL 9 性能测试。
 
-## 选择屏幕型号
+## 硬件需求
 
-使用 `idf.py menuconfig`，在
-`Board Support Package (ESP32-P4) > Display > Select LCD type` 中选择与
-开发板对应的 7、8 或 10.1 英寸屏。仓库默认配置选择 10.1 英寸屏、32 MB
-Flash 和 200 MHz PSRAM。
+ESP32-P4-WIFI6-Touch-LCD-X 开发板。
 
-源码中还保留了 LVGL music 和 widgets demo 的注释入口。启用其他 demo 可能
-需要额外媒体或音频配置，应与基准测试的默认配置分开维护。
+## 怎么运行
 
-## 构建、烧录和监视
+在 ESP-IDF v6.1.1 环境中进入本目录，7 或 8 英寸请使用[对应选屏参数](../README_ZH.md#屏幕选择)。以下命令默认选择 10.1 英寸。
 
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-可通过屏幕基准画面和串口性能数据观察渲染行为。仅编译成功不能证明实际硬件
-上的屏幕选择或触摸方向正确。
+## 预期现象
+
+屏幕轮流显示不同的测试场景。
+
+## 常见问题
+
+默认调用 `lv_demo_benchmark()`。测试控件时可将该调用替换为 `lv_demo_widgets()`。

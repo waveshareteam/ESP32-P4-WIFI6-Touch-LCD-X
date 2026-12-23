@@ -1,34 +1,29 @@
-| 支持的目标芯片 | ESP32-P4 |
-| -------------- | -------- |
+# 07_Displaycolorbar
 
-# MIPI-DSI 彩条测试
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例初始化开发板的 MIPI-DSI 显示屏，打开背光，并让 LCD DPI 驱动显示垂直
-彩条测试图案。它用于基础显示点亮验证，不使用 LVGL。
+用 MIPI-DSI 硬件测试模式生成彩条。
 
-## 选择屏幕型号
+## 硬件需求
 
-运行 `idf.py menuconfig`，在
-`Board Support Package (ESP32-P4) > Display > Select LCD type` 中选择与
-开发板相符的屏幕：
+ESP32-P4-WIFI6-Touch-LCD-X 开发板。
 
-- 7 英寸，720 × 1280，ILI9881C
-- 8 英寸，800 × 1280，JD9365
-- 10.1 英寸，800 × 1280，JD9365（默认）
+## 怎么运行
 
-三个型号均使用开发板的双通道 MIPI-DSI 接口。不能混用其他屏幕尺寸的初始化
-表或分辨率。
+在 ESP-IDF v6.1.1 环境中进入本目录，7 或 8 英寸请使用[对应选屏参数](../README_ZH.md#屏幕选择)。以下命令默认选择 10.1 英寸。
 
-## 构建、烧录和监视
-
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-稳定的全屏垂直彩条可验证屏幕、MIPI-DSI、复位和背光的基础初始化，但不能
-证明触摸功能正常。
+## 预期现象
+
+背光点亮，屏幕显示竖向彩条。
+
+## 常见问题
+
+8 英寸和 10.1 英寸屏幕分辨率相同，初始化序列不同，请分别选屏。

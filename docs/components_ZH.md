@@ -1,46 +1,9 @@
-# 组件归属说明
+# 组件说明
 
 [English](./components.md)
 
-本页记录维护示例时采用的组件归属边界。目录名为 `components` 并不能单独证明
-其中的内容可以删除或替换。
+12 个 IDF 示例和[出厂工程](../examples/factory/README_ZH.md)使用 `waveshare/waveshare_boards` 0.3.9 提供的 `esp32_p4_wifi6_touch_lcd_x`。按[选屏说明](../examples/esp-idf/README_ZH.md#屏幕选择)运行 `idf.py bmgr`。板卡组件引入 ESP Board Manager，生成文件只保留在本地。
 
-## 板级支持组件
+[显示和音频适配代码](../examples/common/lcd_x/)保留竖屏示例和横屏出厂工程各自的配置。ES8311 示例在编译时读取 Board Manager 生成的引脚信息，以保留独立 I²C 驱动和 PCM 音频。Arduino 使用[原生引脚映射](../examples/arduino/libraries/board_config/lcd_x_pins.h)。
 
-六个显示示例已不再保留本地 `esp32_p4_wifi6_touch_lcd_x` 副本，统一使用
-ESP Component Registry 中的托管组件
-`waveshare/esp32_p4_wifi6_touch_lcd_x ^2.0.3`。2.0.3 包含 ESP-IDF v5.5.5
-与 v6.0.2 构建线所需的兼容性修复。产品专用的 `bsp_extra` 组合代码和内嵌
-上游源码树仍保留在本仓库。
-
-## 示例本地组件
-
-- `05_sdmmc/components/sd_card` 是 SDMMC 示例及其引脚诊断使用的支持代码。
-- `08_lvgl_demo_v9/components/bsp_extra` 和
-  `12_usb_extend_screen/components/bsp_extra` 组合了这些示例特有的板级显示、
-  触摸、音频和 USB 行为。
-- `10_mp4_player/components/esp_extractor` 是嵌入式上游媒体提取代码，应保留
-  上游文档和归属信息。
-- `11_esp_brookesia_phone/components/brookesia_core` 是嵌入式上游
-  ESP-Brookesia 源码树，`brookesia_app_squareline_demo` 则是应用功能代码。
-  嵌套的 `test_apps` 不是第一方产品示例，不进入默认 CI 矩阵。
-
-## 固件本地组件
-
-`examples/factory/brookesia` 是 Rev3.x 出厂固件源码工程，按设计同时保留产品应用、
-经过补丁调整的 `brookesia_core` 与本地 `board` 板级层。ESP Board Manager 通过
-托管组件 `waveshare/waveshare_boards` 中的板级定义描述硬件，`board` 在其上提供
-应用使用的接口，因此固件不再包含本地 LCD-X BSP 和 `bsp_extra`。
-`components/gen_bmgr_codes` 由 `idf.py bmgr` 按屏幕逐一生成，不提交到仓库。
-构建目录、托管组件缓存及包含主机路径的依赖锁文件不属于该源码边界。
-
-## 维护规则
-
-1. 对可复用依赖，应在确认语义和硬件等价后优先使用托管组件。
-2. 产品特定的包装层、组合代码和已验证的板级补丁继续保留在本仓库。
-3. 保留嵌入式上游 README、许可证、命名和归属信息，不在这些源码树内添加
-   产品本地翻译。
-4. 删除本地实现前，任何组件迁移都必须在两个受支持 ESP-IDF 版本线上覆盖
-   所有受影响的第一方示例。
-5. `firmware/` 中每个带日期的出厂固件都是独立且不可变的交付文件，不是组件或
-   示例构建输出；接受替代版本后应移除已过时版本。
+显示示例 07–12 及出厂工程直接或通过本地 Brookesia 核心选择 LVGL 9.5.0。Arduino 使用随附的 LVGL 9.3.0。

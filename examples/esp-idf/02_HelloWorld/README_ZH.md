@@ -1,26 +1,29 @@
-| 支持的目标芯片 | ESP32-P4 |
-| -------------- | -------- |
+# 02_HelloWorld
 
-# Hello World
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例会打印问候信息，并输出芯片能力、版本、Flash 容量与类型以及最小空闲堆
-内存。随后程序从十秒开始倒计时，重启 ESP32-P4 并重复上述流程。
+打印芯片和 Flash 信息。
 
-## 配置
+## 硬件需求
 
-仓库内默认配置选择 `esp32p4`、32 MB Flash、200 MHz 封装内 PSRAM 以及当前
-开发板使用的 ESP32-P4 芯片版本范围。这些设置与本产品硬件一致；如果将示例
-移植到其他开发板，应先重新核对。
+ESP32-P4-WIFI6-Touch-LCD-X 开发板。
 
-## 构建、烧录和监视
+## 怎么运行
 
-```text
-idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+在 ESP-IDF v6.1.1 环境中进入本目录执行以下命令。
+
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-请将 `PORT` 替换为开发板对应的串口。监视器应先显示芯片和存储信息，然后显示
-重启倒计时。
+## 预期现象
+
+串口显示 Hello world、核心数和重启倒计时。
+
+## 常见问题
+
+十秒后自动重启是程序设定的行为。

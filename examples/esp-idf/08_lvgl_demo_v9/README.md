@@ -1,35 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 08_lvgl_demo_v9
 
-# LVGL 9 Demo
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example starts the board display and touch stack with LVGL 9, enables the
-backlight, and runs `lv_demo_benchmark()`. The default configuration uses
-triple-buffer partial refresh to reduce tearing and enables the LVGL demo,
-performance-monitor, and system-monitor features required by the benchmark.
+Run the LVGL 9 benchmark on the touch display.
 
-## Select the Display Variant
+## Hardware Required
 
-Use `idf.py menuconfig` to select the 7, 8, or 10.1-inch panel that matches the
-board under `Board Support Package (ESP32-P4) > Display > Select LCD type`.
-The checked-in defaults select the 10.1-inch panel, 32 MB flash, and 200 MHz
-PSRAM.
+An ESP32-P4-WIFI6-Touch-LCD-X board.
 
-The source also contains commented entry points for the LVGL music and widgets
-demos. Enabling a different demo may require additional media or audio
-configuration; keep those changes separate from the benchmark baseline.
+## How to Run
 
-## Build, Flash, and Monitor
+From this directory in an ESP-IDF v6.1.1 shell, use the [panel option](../README.md#panel-selection) for 7 or 8 inches. The command below selects 10.1 inches.
 
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-Use the on-screen benchmark and serial performance data to inspect rendering
-behavior. Compile success alone does not validate panel selection or touch
-orientation on hardware.
+## Expected Result
+
+The display cycles through benchmark scenes.
+
+## Troubleshooting
+
+The default entry point is `lv_demo_benchmark()`. To try widgets, enable only `lv_demo_widgets()` in its place.
