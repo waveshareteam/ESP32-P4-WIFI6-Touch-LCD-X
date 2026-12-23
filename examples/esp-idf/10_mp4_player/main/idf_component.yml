@@ -8,6 +8,6 @@ dependencies:
 
   espressif/esp_audio_codec:
     # Keep the CI-validated 2.5.x API contract. Re-evaluate later releases
-    # only after both supported ESP-IDF lines pass for this example.
+    # only after the supported ESP-IDF release passes for this example.
     version: "2.5.*"
     public: true
