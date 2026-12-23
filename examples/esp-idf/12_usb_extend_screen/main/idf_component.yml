@@ -7,3 +7,5 @@ dependencies:
   espressif/usb_device_uac:
     version: "1.2.0"
   espressif/tinyusb: "*"
+  # usb_device_uac requires the USB host component formerly pulled in by the board package.
+  espressif/usb: "^1.0.0"
