@@ -24,4 +24,4 @@
 ffmpeg -i input.mp4 -c:v mjpeg -q:v 6 -vf scale=720:1280 -r 20 -c:a aac test_video.mp4
 ```
 
-[示例列表](../../README_ZH.md#-示例) · [组件说明](../../docs/components_ZH.md)
+[示例列表](../../README_ZH.md) · [组件说明](../../docs/components_ZH.md)

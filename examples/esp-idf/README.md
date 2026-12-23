@@ -24,4 +24,4 @@ For example 10, encode MJPEG and AAC in an MP4 container. Use 720 × 1280 for th
 ffmpeg -i input.mp4 -c:v mjpeg -q:v 6 -vf scale=720:1280 -r 20 -c:a aac test_video.mp4
 ```
 
-[Example list](../../README.md#-examples) · [Component notes](../../docs/components.md)
+[Example list](../../README.md) · [Component notes](../../docs/components.md)

@@ -6,6 +6,7 @@
 **/dependencies.lock
 **/sdkconfig
 **/sdkconfig.old
+**/sdkconfig.rev1_3
 **/__pycache__/
 release-artifacts/
 release-downloads/
@@ -25,4 +26,3 @@ release-dist/
 **/build-*/
 **/*.pyc
 ci-artifacts/
-!config/sdkconfig/
