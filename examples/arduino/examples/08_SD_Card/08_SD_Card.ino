@@ -5,15 +5,16 @@
  *   CLK=GPIO43, CMD=GPIO44, D0=GPIO39, D1=GPIO40, D2=GPIO41, D3=GPIO42
  */
 #include <Arduino.h>
+#include <lcd_x_pins.h>
 #include <SD_MMC.h>
 #include <FS.h>
 
-#define SD_CLK 43
-#define SD_CMD 44
-#define SD_D0  39
-#define SD_D1  40
-#define SD_D2  41
-#define SD_D3  42
+#define SD_CLK LCD_X_PIN_SD_CLK
+#define SD_CMD LCD_X_PIN_SD_CMD
+#define SD_D0  LCD_X_PIN_SD_D0
+#define SD_D1  LCD_X_PIN_SD_D1
+#define SD_D2  LCD_X_PIN_SD_D2
+#define SD_D3  LCD_X_PIN_SD_D3
 
 void setup() {
   Serial.begin(115200);
@@ -23,7 +24,7 @@ void setup() {
     Serial.println("SD_MMC pin configuration failed");
     return;
   }
-  if (!SD_MMC.begin("/sdcard", true /* 4-bit */)) {
+  if (!SD_MMC.begin("/sdcard", true /* 1-bit mode */)) {
     Serial.println("Card mount failed - insert a FAT32-formatted microSD card");
     return;
   }

@@ -48,7 +48,7 @@ struct DisplayConfig
     int8_t lcd_rst;
 };
 
-#define LCD_X_BACKLIGHT_PIN ((int8_t)26)
+#define LCD_X_BACKLIGHT_PIN ((int8_t)LCD_X_PIN_BL)
 #define LCD_X_BACKLIGHT_FREQ 5000
 #define LCD_X_BACKLIGHT_RES 10
 
@@ -62,7 +62,7 @@ inline void display_cfg_backlight(bool on) {
  * SPDX-FileCopyrightText: 2026 Waveshare
  * SPDX-License-Identifier: Apache-2.0
  *
- * Panel command tables mirrored from the maintained LCD-X BSP in this repository.
+ * Arduino GFX panel command tables for the three LCD-X displays.
  */
 
 static const lcd_init_cmd_t kJd9365Lcd8Commands[] = {
@@ -768,10 +768,10 @@ const DisplayConfig SCREEN_LCD_7 = {
     .rst_pin = -1,
     .init_cmds = kIli9881cLcd7Commands,
     .init_cmds_size = sizeof(kIli9881cLcd7Commands) / sizeof(lcd_init_cmd_t),
-    .i2c_sda_pin = 7,
-    .i2c_scl_pin = 8,
+    .i2c_sda_pin = LCD_X_PIN_SDA,
+    .i2c_scl_pin = LCD_X_PIN_SCL,
     .i2c_clock_speed = 100000,
-    .lcd_rst = 27,
+    .lcd_rst = LCD_X_PIN_RESET,
 };
 
 const DisplayConfig SCREEN_LCD_8 = {
@@ -791,10 +791,10 @@ const DisplayConfig SCREEN_LCD_8 = {
     .rst_pin = -1,
     .init_cmds = kJd9365Lcd8Commands,
     .init_cmds_size = sizeof(kJd9365Lcd8Commands) / sizeof(lcd_init_cmd_t),
-    .i2c_sda_pin = 7,
-    .i2c_scl_pin = 8,
+    .i2c_sda_pin = LCD_X_PIN_SDA,
+    .i2c_scl_pin = LCD_X_PIN_SCL,
     .i2c_clock_speed = 100000,
-    .lcd_rst = 27,
+    .lcd_rst = LCD_X_PIN_RESET,
 };
 
 const DisplayConfig SCREEN_LCD_10_1 = {
@@ -814,10 +814,10 @@ const DisplayConfig SCREEN_LCD_10_1 = {
     .rst_pin = -1,
     .init_cmds = kJd9365Lcd10Commands,
     .init_cmds_size = sizeof(kJd9365Lcd10Commands) / sizeof(lcd_init_cmd_t),
-    .i2c_sda_pin = 7,
-    .i2c_scl_pin = 8,
+    .i2c_sda_pin = LCD_X_PIN_SDA,
+    .i2c_scl_pin = LCD_X_PIN_SCL,
     .i2c_clock_speed = 100000,
-    .lcd_rst = 27,
+    .lcd_rst = LCD_X_PIN_RESET,
 };
 
 #if LCD_X_DISPLAY_VARIANT == LCD_X_DISPLAY_7
