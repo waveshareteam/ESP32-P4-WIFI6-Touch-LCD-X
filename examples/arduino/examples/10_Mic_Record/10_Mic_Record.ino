@@ -9,16 +9,17 @@
  * DIN=GPIO11.
  */
 #include <Arduino.h>
+#include <lcd_x_pins.h>
 #include <Wire.h>
 #include <driver/i2s.h>
 #include <math.h>
 #include "es7210.h"
 #include "audio_hal.h"
 
-#define PIN_I2S_MCLK 13
-#define PIN_I2S_BCLK 12
-#define PIN_I2S_LRCK 10
-#define PIN_I2S_DIN  11
+#define PIN_I2S_MCLK LCD_X_PIN_MCLK
+#define PIN_I2S_BCLK LCD_X_PIN_BCLK
+#define PIN_I2S_LRCK LCD_X_PIN_WS
+#define PIN_I2S_DIN  LCD_X_PIN_DIN
 
 #define SAMPLE_RATE      16000
 #define FRAME_LENGTH_MS  30
@@ -54,7 +55,7 @@ esp_err_t es7210_codec_init(void) {
 void setup() {
   Serial.begin(115200);
   delay(200);
-  Wire.begin(7, 8, 100000);
+  Wire.begin(LCD_X_PIN_SDA, LCD_X_PIN_SCL, 100000);
 
   i2s_config_t i2s_config = {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_RX),

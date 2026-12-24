@@ -1,42 +1,29 @@
-| 支持的目标芯片 | ESP32-P4 |
-| -------------- | -------- |
+# 12_usb_extend_screen
 
-# USB 扩展屏
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例将 ESP32-P4 USB 2.0 High-Speed 设备接口组合为厂商自定义显示传输、
-HID 触摸设备和 USB Audio Class 设备。接收到的 RGB565、RGB888、YUV420 或
-JPEG 帧会按需解码，并绘制到所选 MIPI-DSI 屏幕。
+接收 USB 显示帧，并提供 HID 触控和 USB 音频。
 
-## 默认功能
+## 硬件需求
 
-- High-Speed TinyUSB 设备模式
-- 厂商自定义帧传输，单帧上限 300,000 字节
-- 默认启用 HID 触摸上报
-- 默认启用 USB Audio Class 扬声器与麦克风通道
-- RGB565 LCD 输出、两个显示缓冲区和 60 FPS 上限
+ESP32-P4-WIFI6-Touch-LCD-X 开发板和连接 USB OTG 端口的数据线。
 
-可在 `Example Configuration` 中关闭 HID 触摸或 UAC 音频；最终参与编译的
-USB 类别还取决于 TinyUSB 描述符配置。
+## 怎么运行
 
-## 配置开发板
+在 ESP-IDF v6.1.1 环境中进入本目录，7 或 8 英寸请使用[对应选屏参数](../README_ZH.md#屏幕选择)。以下命令默认选择 10.1 英寸。
 
-在 `Board Support Package (ESP32-P4) > Display > Select LCD type` 中选择
-与开发板对应的 7、8 或 10.1 英寸屏。仓库内 P4 默认配置选择 10.1 英寸屏。
-接收帧必须与当前屏幕宽高一致，并从坐标 `(0, 0)` 开始。
-
-设备连接应使用开发板的 USB 2.0 OTG High-Speed Type-C 接口；USB 转 UART
-接口用于烧录和串口监视。
-
-## 构建、烧录和监视
-
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-主机端帧发送器属于独立集成面。本仓库示例验证设备端实现，但不打包桌面主机
-应用，也不会替代仓库中受版本控制的出厂固件。
+## 预期现象
+
+主机识别 USB 设备，屏幕显示兼容发送程序传入的图像。
+
+## 常见问题
+
+发送端须按当前分辨率从 (0, 0) 发送整帧。仓库未附带桌面发送程序。

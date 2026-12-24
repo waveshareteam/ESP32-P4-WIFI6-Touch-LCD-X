@@ -83,7 +83,7 @@ class MarkdownLinkTests(unittest.TestCase):
                 os.chdir(old_cwd)
 
     def test_workflow_runs_tests_and_tracked_mode(self) -> None:
-        workflow = Path(".github/workflows/docs.yml").read_text(encoding="utf-8")
+        workflow = Path(".github/workflows/lcd-x.yml").read_text(encoding="utf-8")
         self.assertIn("test_check_markdown_links.py", workflow)
         self.assertIn("check_markdown_links.py --tracked-first-party", workflow)
         self.assertIn("uses: actions/checkout@v7", workflow)

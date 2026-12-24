@@ -18,8 +18,8 @@
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_vendor.h"
 
-#include "bsp/display.h"
-#include "bsp/esp-bsp.h"
+#include "esp_board_manager_includes.h"
+#include "lcd_x_lvgl.h"
 
 #include "lvgl.h"
 #include "lv_demos.h"
@@ -39,7 +39,7 @@ static const char *TAG = "app_main";
 static esp_lcd_panel_handle_t display_panel;
 static ppa_client_handle_t ppa_srm_handle = NULL;
 static size_t data_cache_line_size = 0;
-static void *lcd_buffer[CONFIG_BSP_LCD_DPI_BUFFER_NUMS];
+static void *lcd_buffer[3];
 static lv_display_t *disp;
 
 i2c_master_bus_handle_t i2c_bus_;
@@ -66,12 +66,12 @@ static void calc_ppa_input_offset(uint32_t src_w, uint32_t src_h,
 
 void app_main(void)
 {
-    disp = bsp_display_start();
-    bsp_display_backlight_on();
+    disp = lcd_x_lvgl_start(&display_panel);
+    ESP_ERROR_CHECK(lcd_x_backlight_on());
 
     ESP_ERROR_CHECK(esp_lv_adapter_set_dummy_draw(disp, dummy_draw_enabled));
 
-    display_panel = bsp_display_get_panel_handle();
+
 
     ppa_client_config_t ppa_srm_config = {
         .oper_type = PPA_OPERATION_SRM,
@@ -80,7 +80,7 @@ void app_main(void)
 
     ESP_ERROR_CHECK(esp_cache_get_alignment(MALLOC_CAP_SPIRAM, &data_cache_line_size));
 
-    i2c_bus_ = bsp_i2c_get_handle();
+    ESP_ERROR_CHECK(esp_board_manager_get_periph_handle(ESP_BOARD_PERIPH_NAME_I2C_MASTER, (void **)&i2c_bus_));
 
     esp_err_t ret = app_video_main(i2c_bus_);
     if (ret != ESP_OK)
@@ -132,8 +132,8 @@ static void camera_video_frame_operation(
         return;
     }
 
-    const uint32_t display_width = BSP_LCD_H_RES;
-    const uint32_t display_height = BSP_LCD_V_RES;
+    const uint32_t display_width = lcd_x_width();
+    const uint32_t display_height = lcd_x_height();
 
     if (display_height == 0)
     {

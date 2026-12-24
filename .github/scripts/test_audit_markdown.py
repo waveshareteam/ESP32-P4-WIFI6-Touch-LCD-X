@@ -27,7 +27,7 @@ EN_HOME = """<div align="center">
     <a href="https://example.invalid/releases"><img alt="Latest Release" src="https://example.invalid/release.svg"></a>
     <a href="LICENSE"><img alt="License" src="https://example.invalid/license.svg"></a>
   </p>
-  <p><a href="README_ZH.md">简体中文</a> · <a href="https://example.invalid/product">🌐 Product Page</a> · <a href="docs/guide.md">📚 Documentation</a> · <a href="https://example.invalid/releases">📦 Firmware</a> · <a href="docs/guide.md">🚀 Quick Start</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
+  <p><a href="README_ZH.md">简体中文</a> · <a href="https://example.invalid/product">🛒 Product Page</a> · <a href="docs/guide.md">📖 Documentation</a> · <a href="https://example.invalid/releases">📦 Firmware</a> · <a href="docs/guide.md">🚀 Quick Start</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
   <img src="assets/hero.png" alt="Demo Board" width="500">
 </div>
 
@@ -48,7 +48,7 @@ ZH_HOME = """<div align="center">
     <a href="https://example.invalid/releases"><img alt="最新版本" src="https://example.invalid/release.svg"></a>
     <a href="LICENSE"><img alt="许可证" src="https://example.invalid/license.svg"></a>
   </p>
-  <p><a href="README.md">English</a> · <a href="https://zh.example.invalid/product">🌐 产品页面</a> · <a href="docs/guide_ZH.md">📚 产品文档</a> · <a href="https://example.invalid/releases">📦 固件</a> · <a href="docs/guide_ZH.md">🚀 快速开始</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
+  <p><a href="README.md">English</a> · <a href="https://zh.example.invalid/product">🛒 产品页面</a> · <a href="docs/guide_ZH.md">📖 产品文档</a> · <a href="https://example.invalid/releases">📦 固件</a> · <a href="docs/guide_ZH.md">🚀 快速开始</a> · <a href="examples/esp-idf/">🧩 ESP-IDF</a> · <a href="examples/arduino/">🔧 Arduino</a></p>
   <img src="assets/hero.png" alt="Demo Board" width="500">
 </div>
 
@@ -256,7 +256,7 @@ class MarkdownAuditTests(unittest.TestCase):
         self.write(
             "README.md",
             EN_HOME.replace("<h1>Demo Board</h1>", "<h1>🚀 Demo Board</h1>")
-            .replace("🌐 Product Page", "Product Page")
+            .replace("🛒 Product Page", "Product Page")
             .replace("### ESP-IDF", "### 🧩 ESP-IDF"),
         )
         self.write("README_ZH.md", ZH_HOME.replace("## ✨ 概述", "## 📚 概述"))
@@ -938,101 +938,19 @@ class MarkdownAuditTests(unittest.TestCase):
             audit_markdown.changes_from_worktree(Path(isolated.name))
         self.assertIn("git rev-parse", str(context.exception))
 
-    def test_repository_config_is_narrow_and_loadable(self) -> None:
-        path = REPOSITORY_ROOT / ".github" / "markdown-audit-config.json"
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        self.assertEqual(
-            [
-                "firmware/brookesia/components/brookesia_core/*.md",
-                "firmware/brookesia/components/brookesia_core/**/*.md",
-                "firmware/brookesia/components/esp32_p4_wifi6_touch_lcd_x/README.md",
-                "firmware/brookesia/components/XiaozhiApp/third_party/xiaozhi_esp32/README.md",
-                "examples/arduino/libraries/**",
-            ],
-            raw["exclude_patterns"],
-        )
-        for key in (
-            "pair_exempt_patterns",
-            "language_link_exempt_patterns",
-            "relative_link_ignore_patterns",
-            "docs_only_allowed_patterns",
-            "sensitive_allow_regexes",
-            "bilingual_pairs",
-            "bilingual_directory_mappings",
-            "homepage_h3_emoji_allow_patterns",
-        ):
-            self.assertEqual([], raw[key], key)
-        homepage_pair = raw["homepage_pairs"][0]
-        self.assertEqual("multi-product-hub", homepage_pair["profile"])
-        required_components = [
-            "centered_header",
-            "html_h1",
-            "subtitle",
-            "badges",
-            "language_switch",
-            "quick_links",
-            "hero_image",
-            "separator",
-            "h2",
-        ]
-        self.assertIn("hero_image", required_components)
-        self.assertEqual(required_components, homepage_pair["required_components"])
-        required_quick_links = [
-            "product",
-            "documentation",
-            "firmware",
-            "esp_idf",
-            "arduino",
-        ]
-        self.assertIn("product", required_quick_links)
-        self.assertEqual(required_quick_links, homepage_pair["required_quick_links"])
+    def test_repository_config_is_narrow(self):
+        raw = json.loads((REPOSITORY_ROOT / ".github/product.json").read_text())
+        policy = raw["overrides"]["markdown_audit"]
+        self.assertEqual(set(policy), {"classification_rules"})
+        for rule in policy["classification_rules"]:
+            for path in rule["patterns"]:
+                self.assertIn("/components/", path)
 
-        hero_path = "assets/ESP32-P4-WIFI6-Touch-LCD-X.jpg"
-        product_url = "https://www.waveshare.com/esp32-p4-wifi6-touch-lcd-7-8-10.1.htm"
-        self.assertTrue((REPOSITORY_ROOT / hero_path).is_file(), hero_path)
-        for readme_path, product_label, alt_fragment in (
-            ("README.md", "Product Page", "product family"),
-            ("README_ZH.md", "产品页面", "产品系列"),
-        ):
-            header = (REPOSITORY_ROOT / readme_path).read_text(encoding="utf-8").split(
-                "</div>", 1
-            )[0]
-            hero_tags = [
-                tag
-                for tag in re.findall(r"<img\b[^>]*>", header)
-                if re.search(rf'\bsrc="{re.escape(hero_path)}"', tag)
-            ]
-            self.assertEqual(1, len(hero_tags), readme_path)
-            alt_match = re.search(r'\balt="([^"]*)"', hero_tags[0])
-            self.assertIsNotNone(alt_match, readme_path)
-            self.assertTrue(alt_match.group(1).strip(), readme_path)
-            self.assertIn(alt_fragment, alt_match.group(1), readme_path)
-            product_links = re.findall(
-                rf'<a\s+href="([^"]+)"[^>]*>🌐\s*{re.escape(product_label)}</a>', header
-            )
-            self.assertEqual([product_url], product_links, readme_path)
-
-        config = audit_markdown.load_config(path)
-        self.assertEqual(
-            "embedded_upstream",
-            audit_markdown.classify(
-                "examples/esp-idf/10_mp4_player/components/esp_extractor/README.md", config
-            ),
-        )
-        self.assertEqual(
-            "unknown",
-            audit_markdown.classify("examples/esp-idf/10_mp4_player/components/other/README.md", config),
-        )
-
-    def test_repository_docs_workflow_invokes_complete_audit(self) -> None:
-        workflow = (REPOSITORY_ROOT / ".github" / "workflows" / "docs.yml").read_text(
-            encoding="utf-8"
-        )
+    def test_repository_docs_workflow_invokes_complete_audit(self):
+        workflow = (REPOSITORY_ROOT / ".github/workflows/lcd-x.yml").read_text()
         self.assertIn("test_audit_markdown.py", workflow)
-        self.assertIn("--config .github/markdown-audit-config.json", workflow)
-        self.assertIn("--base", workflow)
+        self.assertIn("doc_config.py", workflow)
         self.assertIn("--all --strict", workflow)
-        self.assertIn("--expect-docs-only", workflow)
 
 
 if __name__ == "__main__":

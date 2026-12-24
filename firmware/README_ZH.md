@@ -4,11 +4,13 @@
 
 请选择与开发板型号对应的目录，下载出厂固件并查看烧录说明。各型号使用独立镜像，请按开发板的屏幕尺寸选择固件。
 
-| 型号 | 固件及烧录说明 |
-| --- | --- |
-| ESP32-P4-WIFI6-Touch-LCD-7 | [下载及烧录](ESP32-P4-WIFI6-Touch-LCD-7/README_ZH.md) |
-| ESP32-P4-WIFI6-Touch-LCD-8 | [下载及烧录](ESP32-P4-WIFI6-Touch-LCD-8/README_ZH.md) |
-| ESP32-P4-WIFI6-Touch-LCD-10.1 | [下载及烧录](ESP32-P4-WIFI6-Touch-LCD-10.1/README_ZH.md) |
+| 型号 | ESP32-P4 最低版本 | 固件与烧录说明 |
+| --- | --- | --- |
+| ESP32-P4-WIFI6-Touch-LCD-7 | Rev3.0 | [下载及烧录](ESP32-P4-WIFI6-Touch-LCD-7/README_ZH.md) |
+| ESP32-P4-WIFI6-Touch-LCD-8 | Rev3.0 | [下载及烧录](ESP32-P4-WIFI6-Touch-LCD-8/README_ZH.md) |
+| ESP32-P4-WIFI6-Touch-LCD-10.1 | Rev3.1 | [下载及烧录](ESP32-P4-WIFI6-Touch-LCD-10.1/README_ZH.md) |
+
+擦除前请用 `esptool --chip esp32p4 --port PORT chip-id` 检查芯片版本。表中最低版本来自 20261105 镜像的引导程序和应用头。
 
 ## 固件声明
 

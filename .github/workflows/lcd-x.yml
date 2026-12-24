@@ -1,0 +1,106 @@
+name: LCD-X variants
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      idf: ${{ steps.matrix.outputs.idf }}
+      arduino: ${{ steps.matrix.outputs.arduino }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - uses: actions/checkout@v7
+        with:
+          repository: waveshareteam/esp32-repo-template
+          ref: v1
+          path: .ci-template
+      - id: matrix
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: python3 .github/scripts/lcd_matrix.py
+      - name: Test packaging, board profiles and documentation
+        run: |
+          python3 -B .github/scripts/test_repository_policy.py
+          python3 -B .github/scripts/test_build_esp_idf_artifact.py
+          python3 -B .github/scripts/test_check_markdown_links.py
+          python3 -B .github/scripts/test_audit_markdown.py
+          python3 .github/scripts/check_markdown_links.py --tracked-first-party
+          python3 .github/scripts/doc_config.py > "$RUNNER_TEMP/audit.json"
+          python3 .github/scripts/audit_markdown.py . --all --strict --config "$RUNNER_TEMP/audit.json"
+          pwsh -NoProfile -File docs/Flash-CI-Firmware.ps1 -SelfTest
+
+  panels:
+    needs: check
+    if: needs.check.outputs.idf != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.idf) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: espressif/esp-idf-ci-action@v1
+        with:
+          esp_idf_version: ${{ matrix.idf }}
+          target: ${{ matrix.target }}
+          path: .
+          command: |
+            set -eu
+            python -m pip install --upgrade esp-bmgr-assist
+            export IDF_TARGET="${{ matrix.target }}"
+            if [ "${{ matrix.panel }}" = ci ]; then
+              cd "${{ matrix.path }}"
+              idf.py --preview bmgr -b "${{ matrix.board }}"
+              idf.py --preview -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.ci;components/gen_bmgr_codes/board_manager.defaults" set-target "$IDF_TARGET" build
+            else
+              python .github/scripts/build_esp_idf_artifact.py --project "${{ matrix.path }}" --panel "${{ matrix.panel }}" --expected-checkout-sha "${{ github.event.pull_request.head.sha || github.sha }}"
+            fi
+      - if: matrix.panel != 'ci'
+        id: archive
+        run: |
+          files=(ci-artifacts/*.zip)
+          test "${#files[@]}" -eq 1 && test -f "${files[0]}" || exit 1
+          echo "name=$(basename "${files[0]}" .zip)" >> "$GITHUB_OUTPUT"
+      - if: matrix.panel != 'ci'
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.archive.outputs.name }}
+          path: ci-artifacts/*.zip
+          archive: false
+          if-no-files-found: error
+          retention-days: 14
+
+  arduino:
+    needs: check
+    if: needs.check.outputs.arduino != '[]'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.check.outputs.arduino) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: arduino/setup-arduino-cli@v2
+        with:
+          version: 1.5.1
+      - run: |
+          arduino-cli config init
+          arduino-cli config add board_manager.additional_urls https://espressif.github.io/arduino-esp32/package_esp32_index.json
+          arduino-cli core update-index
+          arduino-cli core install 'esp32:esp32@${{ matrix.core }}'
+          arduino-cli compile --fqbn '${{ matrix.fqbn }}' --libraries examples/arduino/libraries \
+            --build-property 'compiler.cpp.extra_flags=-DLCD_X_DISPLAY_VARIANT=${{ matrix.display }}' '${{ matrix.path }}'

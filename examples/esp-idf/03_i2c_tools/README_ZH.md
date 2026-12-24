@@ -1,33 +1,29 @@
-| 支持的目标芯片 | ESP32-P4 |
-| -------------- | -------- |
+# 03_i2c_tools
 
-# 交互式 I2C 工具
+[English](README.md) | [简体中文](README_ZH.md)
 
-[English](./README.md)
+## 功能
 
-本示例启动一个交互式 `i2c-tools>` 控制台，用于检查和操作 I2C 总线上的器件。
-控制台提供 `i2cconfig`、`i2cdetect`、`i2cget`、`i2cset`、`i2cdump` 以及
-ESP-IDF 标准控制台命令。
+通过串口控制台检查 I²C 总线。
 
-## 开发板默认配置
+## 硬件需求
 
-- I2C 控制器：端口 0
-- SCL：GPIO 8
-- SDA：GPIO 7
-- 命令历史：启用时挂载到 `/data` 的 FAT 文件系统
+ESP32-P4-WIFI6-Touch-LCD-X 开发板。
 
-SCL 和 SDA 默认值与开发板原理图一致。操作外部器件前，请核对总线电压、
-上拉电阻、器件地址和寄存器说明。`i2cset` 会写入器件寄存器，可能改变硬件
-状态。
+## 怎么运行
 
-## 构建、烧录和监视
+在 ESP-IDF v6.1.1 环境中进入本目录执行以下命令。
 
-```text
-idf.py set-target esp32p4
-idf.py menuconfig
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-进入 `i2c-tools>` 提示符后可使用 `help` 查看命令和参数。引脚默认值与命令
-历史设置位于 `menuconfig` 的 `Example Configuration` 中。
+## 预期现象
+
+在 `i2c-tools>` 后输入 `i2cdetect` 查看应答地址。
+
+## 常见问题
+
+初始使用 I²C0 和 100 kHz。输入 `i2cconfig` 更换总线，输入 `help` 列出命令。

@@ -9,16 +9,17 @@
  * LRCK=GPIO10, DOUT=GPIO9. Speaker amp: GPIO53 (high = on).
  */
 #include <Arduino.h>
+#include <lcd_x_pins.h>
 #include <Wire.h>
 #include <driver/i2s.h>
 #include "esp_check.h"
 #include "es8311.h"
 
-#define PIN_POWER_AMP 53
-#define PIN_I2S_MCLK  13
-#define PIN_I2S_BCLK  12
-#define PIN_I2S_LRCK  10
-#define PIN_I2S_DOUT  9
+#define PIN_POWER_AMP LCD_X_PIN_PA
+#define PIN_I2S_MCLK  LCD_X_PIN_MCLK
+#define PIN_I2S_BCLK  LCD_X_PIN_BCLK
+#define PIN_I2S_LRCK  LCD_X_PIN_WS
+#define PIN_I2S_DOUT  LCD_X_PIN_DOUT
 
 #define SAMPLE_RATE      16000
 #define TONE_FRAME       64
@@ -88,7 +89,7 @@ void setup() {
 
   pinMode(PIN_POWER_AMP, OUTPUT);
   digitalWrite(PIN_POWER_AMP, HIGH);
-  Wire.begin(7, 8, 100000);
+  Wire.begin(LCD_X_PIN_SDA, LCD_X_PIN_SCL, 100000);
 
   i2s_config_t i2s_config = {
     .mode = (i2s_mode_t)(I2S_MODE_MASTER | I2S_MODE_TX),

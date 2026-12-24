@@ -12,17 +12,9 @@ networking stack.
 [`examples/esp-idf/04_wifistation`](../examples/esp-idf/04_wifistation/)
 declares the hosted-stack component ranges used by this repository:
 
-| Component | ESP-IDF v5.5 | ESP-IDF v6.0 |
-| --- | --- | --- |
-| `espressif/esp_wifi_remote` | `0.14.*` | `>=1.6,<2.0` |
-| `espressif/esp_hosted` | `1.4.*` | `>=2.12,<3.0` |
+| Component | ESP-IDF v6.1.1 |
+| --- | --- |
+| `espressif/esp_wifi_remote` | `>=1.6,<2.0` |
+| `espressif/esp_hosted` | `>=2.12,<3.0` |
 
-CI builds the example for `esp32p4` with ESP-IDF `v5.5.5` and `v6.0.2`.
-
-## C6 Firmware Assumption
-
-The C6 module runs the factory-provided hosted firmware. The host-side
-component ranges above must remain compatible with that firmware version.
-The C6 slave firmware images and source are not included in this repository
-yet and may be added in a later update. If the C6 firmware is changed, the
-host-side ranges and this note must be re-validated together.
+The factory project uses the same ranges. Keep compatible hosted firmware on the C6. This repository contains only the P4 application images. Recheck the two endpoints together after changing either side.

@@ -1,33 +1,29 @@
-| Supported Targets | ESP32-P4 |
-| ----------------- | -------- |
+# 01_HowToCreateProject
 
-# Minimal Project Template
+[English](README.md) | [简体中文](README_ZH.md)
 
-[中文版本](./README_ZH.md)
+## What It Does
 
-This example is the smallest first-party ESP-IDF project in the repository. It
-shows the required top-level CMake file, a `main` component, and an empty
-`app_main()` entry point that can be used as the starting point for a new
-application.
+Start with an empty `app_main()`.
 
-## Project Structure
+## Hardware Required
 
-- `CMakeLists.txt` loads the ESP-IDF project build system.
-- `main/CMakeLists.txt` registers `main.c` as the application component.
-- `main/main.c` provides an intentionally empty `app_main()` function.
+An ESP32-P4-WIFI6-Touch-LCD-X board.
 
-The example does not initialize peripherals or print application output.
+## How to Run
 
-## Build, Flash, and Monitor
+From this directory in an ESP-IDF v6.1.1 shell, run the commands below.
 
-Run the following commands from this example directory:
-
-```text
-idf.py set-target esp32p4
-idf.py build
-idf.py -p PORT flash monitor
+```sh
+python -m pip install --upgrade esp-bmgr-assist
+idf.py bmgr -b esp32_p4_wifi6_touch_lcd_x
+idf.py build flash monitor
 ```
 
-Replace `PORT` with the serial port for the board. The monitor will show the
-normal ESP-IDF boot log, but this empty application does not add its own log
-messages.
+## Expected Result
+
+Boot messages appear, then the main task returns.
+
+## Troubleshooting
+
+The program prints no application messages.

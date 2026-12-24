@@ -1,2 +1,5 @@
-firmware/*.bin binary
+firmware/**/*.bin binary
 examples/arduino/libraries/lvgl/** -whitespace
+
+# Keep existing CRLF examples reviewable without normalizing their sources.
+examples/esp-idf/*/main/** whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
